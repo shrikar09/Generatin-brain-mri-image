@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Brain MRI Lab</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; color: #15243a; background: #f1f6f7 }
+header { background: #12243a; color: white; padding: 2.5rem max(1rem, calc((100% - 65rem)/2)) }
+header h1 { margin: 0; line-height: 1.15; font-size: clamp(2rem, 5vw, 3.5rem) }
+main { max-width: 67rem; margin: auto; padding: 1rem }
+section { background: white; border: 1px solid #d4e3e6; border-radius: 1rem; padding: clamp(1rem, 3vw, 2rem); margin: 1rem 0 }
+h2 { margin-top: 0 }
+.panels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)) }
+fieldset { border: 1px solid #afc3ca; border-radius: .75rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin: 0; padding: 1rem }
+label { display: grid; gap: .3rem }
+input, button { font: inherit; border-radius: .4rem; padding: .45rem .65rem }
+input { min-width: 0; width: 100%; border: 1px solid #778996 }
+button { background: #096959; color: white; border: 0; margin: 1rem .5rem 0 0; cursor: pointer }
+button[type=reset] { background: #34495e }
+a { color: #096959 }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
+th, td { padding: .5rem; border-bottom: 1px solid #d4e3e6; text-align: left }
+</style>
+</head>
+<body>
+<header><h1>Synthetic Brain MRI Lab</h1><p>A research demo for evaluating synthetic image augmentation</p></header>
+<main>
+<section>
+<h2>Research conclusion</h2>
+<p>The project demonstrates synthetic brain MRI image generation using a DCGAN. Its potential application is to supplement training data for tumour-detection research. The benefit remains unmeasured. The notebook demonstrates image generation, and clinical use would require separate validation.</p>
+<p><a href="https://github.com/shrikar09/Generatin-brain-mri-image/blob/main/generating_brain_mri_images_with_dc_gan.ipynb">Read the DCGAN notebook</a></p>
+</section>
+<section>
+<h2>Compare two training approaches</h2>
+<p>Train one model on real scans and a second model using real and synthetic training images. Evaluate both on the same held-out real scans, with patients kept separate from training. Enter aggregate counts only. Example values are fictional.</p>
+<form id="comparison">
+<div class="panels" id="inputs"></div>
+<button type="submit">Compare results</button><button type="button" id="example">Load fictional example</button><button type="reset">Clear</button>
+</form>
+<p id="status" role="status"></p>
+<div id="results" hidden>
+<table>
+<thead><tr><th scope="col">Metric</th><th scope="col">Real only</th><th scope="col">Real + synthetic</th></tr></thead>
+<tbody id="metrics"></tbody>
+</table>
+</div>
+</section>
+</main>
+<script>
+const names = ["True positives", "False negatives", "False positives", "True negatives"];
+const arms = ["Real only", "Real + synthetic"];
+const form = document.querySelector("#comparison");
+const results = document.querySelector("#results");
+const status = document.querySelector("#status");
+const metrics = document.querySelector("#metrics");
+
+arms.forEach((arm, index) => {
+  const panel = document.createElement("fieldset");
+  const legend = document.createElement("legend");
+  legend.textContent = arm;
+  panel.append(legend);
+  names.forEach((name, field) => {
+    const label = document.createElement("label");
+    label.textContent = name;
+    const input = document.createElement("input");
+    Object.assign(input, { type: "number", min: "0", max: "1000000000", step: "1",
+      required: true, name: "count-" + index + "-" + field });
+    label.append(input);
+    panel.append(label);
+  });
+  document.querySelector("#inputs").append(panel);
+});
+
+let fictional = false;
+function clearResults() {
+  results.hidden = true;
+  metrics.replaceChildren();
+  status.textContent = "";
+}
+form.addEventListener("input", () => {
+  fictional = false;
+  clearResults();
+});
+form.addEventListener("reset", () => {
+  fictional = false;
+  clearResults();
+});
+document.querySelector("#example").addEventListener("click", () => {
+  const sample = [[30, 10, 6, 54], [34, 6, 9, 51]];
+  sample.forEach((counts, i) => counts.forEach((count, j) => {
+    form.elements.namedItem("count-" + i + "-" + j).value = count;
+  }));
+  fictional = true;
+  form.requestSubmit();
+});
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  clearResults();
+  const counts = arms.map((_, i) => names.map((_, j) =>
+    Number(form.elements.namedItem("count-" + i + "-" + j).value)
+  ));
+  const totals = counts.map(([tp, fn, fp, tn]) => [tp + fn, fp + tn]);
+  if (totals[0].some((total, i) => total === 0 || total !== totals[1][i])) {
+    status.textContent = "Both models need matching totals for actual positive and negative cases, with at least one case of each.";
+    return;
+  }
+  const percent = (n, d) => (100 * n / d).toFixed(1) + "%";
+  const values = counts.map(([tp, fn, fp, tn]) => [
+    fn, fp, percent(tp, tp + fn), percent(fp, fp + tn)
+  ]);
+  ["Missed positive cases", "False alarms", "Sensitivity", "False-positive rate"].forEach((label, i) => {
+    const row = metrics.insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = label;
+    row.append(heading);
+    values.forEach(column => { row.insertCell().textContent = column[i]; });
+  });
+  status.textContent = fictional ? "Fictional example results." : "Results calculated from the counts you entered.";
+  results.hidden = false;
+});
+</script>
+</body></html>

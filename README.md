@@ -1,2 +1,10 @@
 # Generatin-brain-mri-image
 Generating Brain Tumor MRI images for Data Augmentation using Generative Adversarial Networks
+
+## Research conclusion
+
+This project demonstrates synthetic brain MRI image generation using a DCGAN. Its potential application is to supplement training data for tumour-detection research. The benefit remains unmeasured and can be tested by comparing models with and without synthetic augmentation on held-out real patient scans. Clinical use would require separate validation.
+
+## Interactive app
+
+Open [Synthetic Brain MRI Lab](docs/index.html) locally in a browser after downloading or cloning the repository. The app compares aggregate results for two models and reports missed positive cases, false alarms, sensitivity and the false-positive rate. The built-in example uses fictional numbers. The page performs calculations locally and requires no model checkpoint or dependencies.
