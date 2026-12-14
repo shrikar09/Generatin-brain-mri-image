@@ -1,4 +1,8 @@
 # Generatin-brain-mri-image
+
+**[Open live demo · Synthetic Brain MRI Lab](https://synthetic-brain-mri-lab.vercel.app/)**
+
+Load the fictional example to compare missed cases, false alarms, sensitivity and false-positive rates.
 Generating Brain Tumor MRI images for Data Augmentation using Generative Adversarial Networks
 
 ## Research conclusion
