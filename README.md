@@ -8,3 +8,7 @@ This project demonstrates synthetic brain MRI image generation using a DCGAN. It
 ## Interactive app
 
 Open [Synthetic Brain MRI Lab](docs/index.html) locally in a browser after downloading or cloning the repository. The app compares aggregate results for two models and reports missed positive cases, false alarms, sensitivity and the false-positive rate. The built-in example uses fictional numbers. The page performs calculations locally and requires no model checkpoint or dependencies.
+
+## Deploy on Vercel
+
+Import this GitHub repository into Vercel and deploy from the repository root. The checked-in configuration serves the static app from `docs/`. No environment variables are required.
