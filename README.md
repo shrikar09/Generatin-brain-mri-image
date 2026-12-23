@@ -24,6 +24,19 @@ The research notebook demonstrates image generation. The separate browser demo c
 
 Open [Synthetic Brain MRI Lab](docs/index.html) locally in a browser after downloading or cloning the repository. The app compares aggregate results for two models and reports missed positive cases, false alarms, sensitivity and the false-positive rate. The built-in example uses fictional numbers. The page performs calculations locally and requires no model checkpoint or dependencies.
 
+### Reproduce the fictional comparison
+
+Choose **Fictional balanced example**. Both sets of results represent 40 positive and 60 negative cases.
+
+| Measure | Real-only training | Real and synthetic training |
+| --- | ---: | ---: |
+| Missed positives | 10 | 6 |
+| False alarms | 6 | 9 |
+| Sensitivity | 75% | 85% |
+| False-positive rate | 10% | 15% |
+
+The example illustrates a trade-off of four fewer missed positives and three additional false alarms. For an actual experiment, evaluate both models on the same held-out real cases. Equal class totals alone cannot establish that the underlying cases were identical.
+
 ## Deploy on Vercel
 
 Import this GitHub repository into Vercel and deploy from the repository root. The checked-in configuration serves the static app from `docs/`. No environment variables are required.
